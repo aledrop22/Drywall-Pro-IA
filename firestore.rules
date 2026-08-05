@@ -1,0 +1,49 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // User profiles
+    match /user_profiles/{userId} {
+      allow read, write: if true;
+    }
+
+    // Quotes collection
+    match /quotes/{quoteId} {
+      allow read, write: if true;
+    }
+
+    // Clients collection
+    match /clients/{clientId} {
+      allow read, write: if true;
+    }
+
+    // WhatsApp Bookings collection
+    match /whatsapp_bookings/{bookingId} {
+      allow read, write: if true;
+    }
+
+    // Pricing Profiles collection
+    match /pricing_profiles/{profileId} {
+      allow read, write: if true;
+    }
+
+    // Material Prices collection
+    match /material_prices/{priceId} {
+      allow read, write: if true;
+    }
+
+    // Settings collection
+    match /settings/{settingId} {
+      allow read, write: if true;
+    }
+  }
+}

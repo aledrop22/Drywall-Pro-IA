@@ -1,0 +1,130 @@
+{
+  "entities": {
+    "user_profiles": {
+      "title": "Perfil do Usuário / Empresa",
+      "description": "Dados do perfil do gessista, empreiteiro e empresa",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "email": { "type": "string" },
+        "companyName": { "type": "string" },
+        "phone": { "type": "string" },
+        "role": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["id", "email"]
+    },
+    "quotes": {
+      "title": "Orçamentos de Drywall",
+      "description": "Lista de orçamentos e propostas calculadas",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "code": { "type": "string" },
+        "title": { "type": "string" },
+        "clientId": { "type": "string" },
+        "clientName": { "type": "string" },
+        "clientPhone": { "type": "string" },
+        "clientEmail": { "type": "string" },
+        "address": { "type": "string" },
+        "city": { "type": "string" },
+        "totalAreaM2": { "type": "number" },
+        "totalMaterialCost": { "type": "number" },
+        "totalLaborCost": { "type": "number" },
+        "marginPercent": { "type": "number" },
+        "totalFinalPrice": { "type": "number" },
+        "laborHoursTotal": { "type": "number" },
+        "status": { "type": "string" },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" },
+        "userId": { "type": "string" }
+      },
+      "required": ["id", "code", "title", "totalFinalPrice", "status"]
+    },
+    "clients": {
+      "title": "Clientes",
+      "description": "Cadastro e gerenciamento de clientes",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "phone": { "type": "string" },
+        "email": { "type": "string" },
+        "address": { "type": "string" },
+        "city": { "type": "string" },
+        "status": { "type": "string" },
+        "createdAt": { "type": "string" },
+        "quotesCount": { "type": "number" },
+        "totalSpent": { "type": "number" },
+        "userId": { "type": "string" }
+      },
+      "required": ["id", "name", "phone"]
+    },
+    "whatsapp_bookings": {
+      "title": "Agendamentos do WhatsApp",
+      "description": "Pré-orçamentos e agendamentos recebidos pelo WhatsApp",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "code": { "type": "string" },
+        "clientName": { "type": "string" },
+        "clientPhone": { "type": "string" },
+        "address": { "type": "string" },
+        "preferredDate": { "type": "string" },
+        "preferredTime": { "type": "string" },
+        "totalAreaM2": { "type": "number" },
+        "estimatedPrice": { "type": "number" },
+        "status": { "type": "string" },
+        "createdAt": { "type": "string" },
+        "userId": { "type": "string" }
+      },
+      "required": ["id", "clientName", "clientPhone", "status"]
+    },
+    "pricing_profiles": {
+      "title": "Perfis de Preço Regional",
+      "description": "Tabelas de preço e margens configuradas",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "laborMultiplier": { "type": "number" },
+        "targetMarginPercent": { "type": "number" },
+        "dailyWorkerRate": { "type": "number" },
+        "dailyTechRate": { "type": "number" },
+        "materialWastePercent": { "type": "number" },
+        "isDefault": { "type": "boolean" },
+        "userId": { "type": "string" }
+      },
+      "required": ["id", "name"]
+    },
+    "material_prices": {
+      "title": "Tabela de Preço dos Materiais",
+      "description": "Insumos de placas, perfis e fixações",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "code": { "type": "string" },
+        "name": { "type": "string" },
+        "category": { "type": "string" },
+        "unit": { "type": "string" },
+        "unitPrice": { "type": "number" },
+        "userId": { "type": "string" }
+      },
+      "required": ["id", "code", "name", "unitPrice"]
+    },
+    "settings": {
+      "title": "Configurações Globais do App",
+      "description": "Configurações de consumo e metas da empresa",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "usageRatios": { "type": "object" },
+        "businessGoals": { "type": "object" },
+        "userId": { "type": "string" }
+      },
+      "required": ["id"]
+    }
+  }
+}

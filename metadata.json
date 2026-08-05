@@ -1,0 +1,6 @@
+{
+  "name": "Drywall Pro IA",
+  "description": "Aplicativo de alta precisão com IA para medição em campo, cálculo de materiais de drywall/gesso, orçamentos e CRM de clientes.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
