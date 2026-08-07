@@ -39,6 +39,7 @@ import {
 } from './lib/firebaseService';
 import { LoginModal } from './components/LoginModal';
 import { Header } from './components/Header';
+import { Sidebar } from './components/Sidebar';
 import { QuoteModule } from './components/QuoteModule';
 import { PdfBlueprintScanner } from './components/PdfBlueprintScanner';
 import { ClientsModule } from './components/ClientsModule';
@@ -121,6 +122,22 @@ export default function App() {
 
   const handleToggleDarkMode = () => {
     setDarkMode((prev) => !prev);
+  };
+
+  // Sidebar Layout States
+  const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(() => {
+    const saved = localStorage.getItem('drywallpro_sidebar_collapsed');
+    return saved ? JSON.parse(saved) : false;
+  });
+
+  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+
+  const handleToggleSidebarCollapse = () => {
+    setSidebarCollapsed((prev) => {
+      const next = !prev;
+      localStorage.setItem('drywallpro_sidebar_collapsed', JSON.stringify(next));
+      return next;
+    });
   };
 
   // Modals
@@ -459,28 +476,48 @@ export default function App() {
   }, [quotes]);
 
   return (
-    <div className="min-h-screen bg-slate-100 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col font-sans antialiased selection:bg-emerald-500 selection:text-white transition-colors duration-200">
+    <div className="min-h-screen bg-slate-100 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex font-sans antialiased selection:bg-emerald-500 selection:text-white transition-colors duration-200">
       
       {/* Login Screen Modal if unauthenticated */}
       {!userSession && <LoginModal onLogin={handleLogin} />}
 
       {userSession && (
         <>
-          {/* Main Top Bar Navigation Header */}
-          <Header
+          {/* SaaS Collapsible Categorized Sidebar */}
+          <Sidebar
             currentTab={currentTab}
             onTabChange={setCurrentTab}
             userSession={userSession}
             onLogout={handleLogout}
+            collapsed={sidebarCollapsed}
+            onToggleCollapse={handleToggleSidebarCollapse}
+            mobileOpen={mobileSidebarOpen}
+            onCloseMobile={() => setMobileSidebarOpen(false)}
+            quoteCount={quotes.length}
+            clientCount={clients.length}
+            bookingCount={bookings.length}
             onOpenPdfScanner={() => setIsPdfScannerOpen(true)}
-            darkMode={darkMode}
-            onToggleDarkMode={handleToggleDarkMode}
           />
 
-          {/* Main Workspace Body */}
-          <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 pt-6">
-            
-            {/* Tab 0: Dashboard Executivo & Indicadores */}
+          {/* Main Workspace Column */}
+          <div className="flex-1 flex flex-col min-w-0 min-h-screen">
+            {/* Top Workspace Header */}
+            <Header
+              currentTab={currentTab}
+              userSession={userSession}
+              onLogout={handleLogout}
+              onOpenPdfScanner={() => setIsPdfScannerOpen(true)}
+              darkMode={darkMode}
+              onToggleDarkMode={handleToggleDarkMode}
+              onOpenMobileSidebar={() => setMobileSidebarOpen(true)}
+              sidebarCollapsed={sidebarCollapsed}
+              onToggleSidebarCollapse={handleToggleSidebarCollapse}
+            />
+
+            {/* Main Workspace Body */}
+            <main className="flex-1 w-full max-w-7xl mx-auto px-3 sm:px-6 py-6 overflow-x-hidden">
+              
+              {/* Tab 0: Dashboard Executivo & Indicadores */}
             {currentTab === 'dashboard' && (
               <ExecutiveDashboardModule
                 quotes={quotes}
@@ -602,6 +639,7 @@ export default function App() {
             )}
 
           </main>
+          </div>
 
           {/* PDF Blueprint Auto Scanner Modal */}
           <PdfBlueprintScanner
