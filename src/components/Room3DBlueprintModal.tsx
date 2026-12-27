@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { lazy, Suspense, useState, useEffect, useRef } from 'react';
 import { 
   X, 
   Ruler, 
@@ -27,6 +27,11 @@ import {
 } from 'lucide-react';
 import { Room, ServiceType, PlacaType } from '../types';
 
+// Three.js só é baixado quando a aba 3D é aberta
+const GessoCadStudio = lazy(() =>
+  import('./gessocad/GessoCadStudio').then((m) => ({ default: m.GessoCadStudio }))
+);
+
 interface Room3DBlueprintModalProps {
   room: Room | null;
   isOpen: boolean;
@@ -43,7 +48,7 @@ export const Room3DBlueprintModal: React.FC<Room3DBlueprintModalProps> = ({
   companyName = 'Gesso & Drywall Pro'
 }) => {
   const [selectedRoomId, setSelectedRoomId] = useState<string>(initialRoom?.id || '');
-  const [viewTab, setViewTab] = useState<'planta_2d' | 'corte_3d' | 'perfil_corte' | 'visao_tecnico'>('planta_2d');
+  const [viewTab, setViewTab] = useState<'planta_2d' | 'corte_3d' | 'perfil_corte' | 'visao_tecnico' | 'gessocad_3d'>('planta_2d');
   
   // 3D Controls
   const [rotationAnglePreset, setRotationAnglePreset] = useState<'iso' | 'front' | 'top'>('iso');
@@ -273,7 +278,7 @@ Norma ABNT NBR 15758 | Projeto Gerado por GessoPro
     <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-2 sm:p-4 overflow-y-auto print:p-0 print:bg-white print:fixed print:inset-0">
       <div 
         ref={modalRef}
-        className="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-5xl overflow-hidden flex flex-col max-h-[95vh] print:max-h-none print:shadow-none print:border-none print:rounded-none"
+        className={`bg-white rounded-3xl shadow-2xl border border-slate-200 w-full ${viewTab === 'gessocad_3d' ? 'max-w-6xl' : 'max-w-5xl'} overflow-hidden flex flex-col max-h-[95vh] print:max-h-none print:shadow-none print:border-none print:rounded-none transition-[max-width] duration-200`}
       >
         
         {/* HEADER */}
@@ -405,6 +410,18 @@ Norma ABNT NBR 15758 | Projeto Gerado por GessoPro
           >
             <HardHat className="w-4 h-4 text-amber-600" />
             <span>4. Lista de Materiais e Instruções do Gessista</span>
+          </button>
+
+          <button
+            onClick={() => setViewTab('gessocad_3d')}
+            className={`py-2.5 px-4 font-extrabold text-xs flex items-center gap-2 border-b-2 transition-all whitespace-nowrap ${
+              viewTab === 'gessocad_3d'
+                ? 'border-emerald-600 text-emerald-900 bg-white shadow-2xs rounded-t-xl'
+                : 'border-transparent text-slate-600 hover:text-slate-900'
+            }`}
+          >
+            <Sparkles className="w-4 h-4 text-emerald-600" />
+            <span>5. GessoCAD 3D Interativo (Teste)</span>
           </button>
         </div>
 
@@ -1564,6 +1581,15 @@ Norma ABNT NBR 15758 | Projeto Gerado por GessoPro
 
               </div>
 
+            </div>
+          )}
+
+          {/* TAB 5: GESSOCAD 3D INTERATIVO (MODELO DE TESTE COM LED PERIMETRAL, F47, 2D E OFFLINE) */}
+          {viewTab === 'gessocad_3d' && (
+            <div className="print:hidden">
+              <Suspense fallback={<p className="p-8 text-center text-sm text-slate-500">Carregando 3D…</p>}>
+                <GessoCadStudio room={currentRoom} />
+              </Suspense>
             </div>
           )}
 

@@ -10,6 +10,7 @@ import {
   LogOut,
   ChevronRight
 } from 'lucide-react';
+import { PWAInstallButton } from './PWAInstallButton';
 
 interface HeaderProps {
   currentTab: AppTab;
@@ -102,6 +103,9 @@ export const Header: React.FC<HeaderProps> = ({
 
         {/* Right Side Actions */}
         <div className="flex items-center gap-2 sm:gap-3">
+          {/* PWA Install Button */}
+          <PWAInstallButton />
+
           {/* AI PDF Import Button */}
           <button
             onClick={onOpenPdfScanner}
