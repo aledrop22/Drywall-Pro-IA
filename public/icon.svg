@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#d97706"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="108" fill="url(#bg)"/>
+  <!-- Architectural isometric ceiling & sanca icon -->
+  <g transform="translate(256 266)">
+    <!-- Outer room slab -->
+    <polygon points="0,-138 152,-50 0,38 -152,-50" fill="none" stroke="url(#accent)" stroke-width="20" stroke-linejoin="round"/>
+    <!-- Inner dropped ceiling recess -->
+    <polygon points="0,-90 96,-34 0,22 -96,-34" fill="#f59e0b" fill-opacity="0.22" stroke="#fef3c7" stroke-width="10" stroke-linejoin="round"/>
+    <!-- Lower vertical walls indicating drop / pé-direito -->
+    <polyline points="-152,-50 -152,66 0,154 152,66 152,-50" fill="none" stroke="#94a3b8" stroke-width="14" stroke-linejoin="round" stroke-linecap="round"/>
+    <line x1="0" y1="38" x2="0" y2="154" stroke="#64748b" stroke-width="12" stroke-linecap="round"/>
+    <!-- F47 Grid accent lines -->
+    <line x1="-76" y1="-94" x2="76" y2="-6" stroke="#fbbf24" stroke-width="6" stroke-dasharray="10 10" stroke-opacity="0.8"/>
+    <line x1="76" y1="-94" x2="-76" y2="-6" stroke="#fbbf24" stroke-width="6" stroke-dasharray="10 10" stroke-opacity="0.8"/>
+  </g>
+</svg>

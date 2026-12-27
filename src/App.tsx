@@ -48,6 +48,7 @@ import { WhatsAppBookingModule } from './components/WhatsAppBookingModule';
 import { SettingsModule } from './components/SettingsModule';
 import { PrintableQuote } from './components/PrintableQuote';
 import { ExecutiveDashboardModule } from './components/ExecutiveDashboardModule';
+import { OfflineIndicator } from './components/OfflineIndicator';
 import { GoalsModule } from './components/GoalsModule';
 import { AiAdvisorModule } from './components/AiAdvisorModule';
 
@@ -477,6 +478,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-slate-100 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex font-sans antialiased selection:bg-emerald-500 selection:text-white transition-colors duration-200">
+      <OfflineIndicator />
       
       {/* Login Screen Modal if unauthenticated */}
       {!userSession && <LoginModal onLogin={handleLogin} />}
