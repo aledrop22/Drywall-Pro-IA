@@ -41,12 +41,16 @@ app.post("/api/analyze-blueprint", async (req, res) => {
 
     let data = null;
 
-    // Try Gemini API if key exists
-    if (process.env.GEMINI_API_KEY) {
-      try {
-        const ai = getGeminiClient();
+    if (!process.env.GEMINI_API_KEY) {
+      return res.status(503).json({
+        error: "O leitor de plantas está indisponível no momento. Adicione os cômodos manualmente.",
+      });
+    }
 
-        const prompt = `
+    try {
+      const ai = getGeminiClient();
+
+      const prompt = `
 Você é um especialista técnico em engenharia civil, leitura de plantas baixas e orçamentos de drywall/gesso/construção a seco.
 Analise a imagem ou PDF da planta baixa fornecida e extraia as informações dos cômodos/ambientes presentes.
 
@@ -62,65 +66,58 @@ Para cada cômodo identificado, retorne:
 Também retorne um resumo geral em "projectSummary" e a escala detectada em "scaleDetected".
 `;
 
-        const documentPart = {
-          inlineData: {
-            mimeType: mimeType || "application/pdf",
-            data: fileBase64.replace(/^data:[^;]+;base64,/, ""),
-          },
-        };
+      const documentPart = {
+        inlineData: {
+          mimeType: mimeType || "application/pdf",
+          data: fileBase64.replace(/^data:[^;]+;base64,/, ""),
+        },
+      };
 
-        const response = await ai.models.generateContent({
-          model: "gemini-3.6-flash",
-          contents: [{ parts: [documentPart, { text: prompt }] }],
-          config: {
-            responseMimeType: "application/json",
-            responseSchema: {
-              type: Type.OBJECT,
-              properties: {
-                projectSummary: { type: Type.STRING },
-                scaleDetected: { type: Type.STRING },
-                rooms: {
-                  type: Type.ARRAY,
-                  items: {
-                    type: Type.OBJECT,
-                    properties: {
-                      name: { type: Type.STRING },
-                      areaM2: { type: Type.NUMBER },
-                      lengthM: { type: Type.NUMBER },
-                      widthM: { type: Type.NUMBER },
-                      wallHeightM: { type: Type.NUMBER },
-                      suggestedType: { type: Type.STRING },
-                      notes: { type: Type.STRING },
-                    },
-                    required: ["name", "areaM2"],
+      const response = await ai.models.generateContent({
+        model: "gemini-3.6-flash",
+        contents: [{ parts: [documentPart, { text: prompt }] }],
+        config: {
+          responseMimeType: "application/json",
+          responseSchema: {
+            type: Type.OBJECT,
+            properties: {
+              projectSummary: { type: Type.STRING },
+              scaleDetected: { type: Type.STRING },
+              rooms: {
+                type: Type.ARRAY,
+                items: {
+                  type: Type.OBJECT,
+                  properties: {
+                    name: { type: Type.STRING },
+                    areaM2: { type: Type.NUMBER },
+                    lengthM: { type: Type.NUMBER },
+                    widthM: { type: Type.NUMBER },
+                    wallHeightM: { type: Type.NUMBER },
+                    suggestedType: { type: Type.STRING },
+                    notes: { type: Type.STRING },
                   },
+                  required: ["name", "areaM2"],
                 },
               },
-              required: ["rooms", "projectSummary"],
             },
+            required: ["rooms", "projectSummary"],
           },
-        });
+        },
+      });
 
-        const jsonText = response.text ? response.text.trim() : "{}";
-        data = JSON.parse(jsonText);
-      } catch (geminiError) {
-        console.warn("Aviso: Falha na chamada Gemini API, gerando análise com leitor de fallback inteligente.", geminiError);
-      }
+      const jsonText = response.text ? response.text.trim() : "{}";
+      data = JSON.parse(jsonText);
+    } catch (geminiError) {
+      console.error("Falha na chamada Gemini ao analisar a planta:", geminiError);
+      return res.status(502).json({
+        error: "Não foi possível analisar a planta agora. Tente novamente ou adicione os cômodos manualmente.",
+      });
     }
 
-    // Fallback if Gemini key is missing or failed
-    if (!data || !data.rooms || data.rooms.length === 0) {
-      data = {
-        projectSummary: "Planta baixa processada via Scanner Arquitetônico. Cômodos identificados com cotas padrão de projeto.",
-        scaleDetected: "1:50 (Escanear em PDF)",
-        rooms: [
-          { name: "Sala de Estar / Jantar", areaM2: 24.5, lengthM: 6.0, widthM: 4.08, wallHeightM: 2.70, suggestedType: "sanca", notes: "Acomoda forro flutuante com tabica e iluminação embutida." },
-          { name: "Cozinha Integrada", areaM2: 12.0, lengthM: 4.0, widthM: 3.0, wallHeightM: 2.70, suggestedType: "forro", notes: "Sugerido placas RU verdes resistentes à umidade." },
-          { name: "Suíte Principal", areaM2: 16.0, lengthM: 4.0, widthM: 4.0, wallHeightM: 2.70, suggestedType: "forro", notes: "Com tratamento acústico nas divisórias." },
-          { name: "Banheiro Suíte", areaM2: 5.5, lengthM: 2.5, widthM: 2.2, wallHeightM: 2.70, suggestedType: "forro", notes: "Área molhada exige placas RU verdes." },
-          { name: "Circulação / Corredor", areaM2: 4.5, lengthM: 3.0, widthM: 1.5, wallHeightM: 2.70, suggestedType: "forro", notes: "Rebaixamento drywall padrão ST." },
-        ],
-      };
+    if (!Array.isArray(data?.rooms) || data.rooms.length === 0) {
+      return res.status(422).json({
+        error: "Nenhum cômodo foi identificado nesta planta. Envie um arquivo mais nítido ou adicione os cômodos manualmente.",
+      });
     }
 
     res.json({ success: true, data });
@@ -128,7 +125,6 @@ Também retorne um resumo geral em "projectSummary" e a escala detectada em "sca
     console.error("Erro no manipulador de planta baixa:", error);
     res.status(500).json({
       error: "Falha ao processar o arquivo da planta.",
-      details: error.message || String(error),
     });
   }
 });

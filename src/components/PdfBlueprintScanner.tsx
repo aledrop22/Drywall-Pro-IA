@@ -66,53 +66,51 @@ export const PdfBlueprintScanner: React.FC<PdfBlueprintScannerProps> = ({
 
     setIsAnalyzing(true);
     setErrorMessage(null);
+    setAnalysisResult(null);
 
     try {
       // Convert file to base64
-      const reader = new FileReader();
-      reader.readAsDataURL(file);
+      const base64Data = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result as string);
+        reader.onerror = () => reject(new Error('Não foi possível ler o arquivo enviado.'));
+        reader.readAsDataURL(file);
+      });
 
-      reader.onload = async () => {
-        const base64Data = reader.result as string;
+      const response = await fetch('/api/analyze-blueprint', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          fileBase64: base64Data,
+          mimeType: file.type || 'application/pdf',
+        }),
+      });
 
-        const response = await fetch('/api/analyze-blueprint', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            fileBase64: base64Data,
-            mimeType: file.type || 'application/pdf',
-          }),
-        });
+      // The hosting layer can answer with a non-JSON page (e.g. file too large)
+      const resData = await response.json().catch(() => ({}));
 
-        const resData = await response.json();
+      if (!response.ok || !resData.success) {
+        throw new Error(resData.error || 'Falha ao analisar o arquivo da planta.');
+      }
 
-        if (!response.ok || !resData.success) {
-          throw new Error(resData.error || 'Falha ao analisar o arquivo da planta.');
-        }
+      const data = resData.data;
 
-        const data = resData.data;
-
-        setAnalysisResult({
-          projectSummary: data.projectSummary || 'Planta analisada com sucesso.',
-          scaleDetected: data.scaleDetected || '1:50',
-          rooms: (data.rooms || []).map((r: any) => ({
-            name: r.name || 'Cômodo Sem Nome',
-            areaM2: Number(r.areaM2) || 12.0,
-            lengthM: Number(r.lengthM) || Math.sqrt(Number(r.areaM2) || 12),
-            widthM: Number(r.widthM) || Math.sqrt(Number(r.areaM2) || 12),
-            wallHeightM: Number(r.wallHeightM) || 2.70,
-            suggestedType: (r.suggestedType as ServiceType) || 'forro',
-            notes: r.notes || '',
-            selected: true,
-          })),
-        });
-      };
-
-      reader.onerror = () => {
-        throw new Error('Não foi possível ler o arquivo enviado.');
-      };
+      setAnalysisResult({
+        projectSummary: data.projectSummary || 'Planta analisada com sucesso.',
+        scaleDetected: data.scaleDetected,
+        rooms: (data.rooms || []).map((r: any) => ({
+          name: r.name || 'Cômodo Sem Nome',
+          areaM2: Number(r.areaM2) || 12.0,
+          lengthM: Number(r.lengthM) || Math.sqrt(Number(r.areaM2) || 12),
+          widthM: Number(r.widthM) || Math.sqrt(Number(r.areaM2) || 12),
+          wallHeightM: Number(r.wallHeightM) || 2.70,
+          suggestedType: (r.suggestedType as ServiceType) || 'forro',
+          notes: r.notes || '',
+          selected: true,
+        })),
+      });
     } catch (err: any) {
       console.error(err);
       setErrorMessage(err.message || 'Ocorreu um erro ao conectar ao leitor de plantas.');

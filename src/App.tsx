@@ -274,7 +274,7 @@ export default function App() {
       totalSpent: quote.totalFinalPrice,
     };
 
-    setClients([newClient, ...clients]);
+    handleSaveClient(newClient);
     
     // Associate quote with new client ID
     const updatedQuote: Quote = {
@@ -368,7 +368,7 @@ export default function App() {
         quotesCount: 1,
         totalSpent: booking.estimatedPrice,
       };
-      setClients((prev) => [newClient, ...prev]);
+      handleSaveClient(newClient);
       clientId = newClient.id;
     }
 
